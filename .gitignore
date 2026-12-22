@@ -1,0 +1,25 @@
+# Bağımlılık ve üretilen dosyalar
+node_modules/
+dist/
+.astro/
+.wrangler/
+
+# Sistem
+.DS_Store
+*.log
+
+# Gizli değerler
+.env
+.env.*
+.dev.vars*
+
+# Ham fotoğraf arşivi (yaklaşık 1,7 GB). Sitede kullanılan görseller public/ içinde.
+/+/
+/Duvar boyama*/
+/*olarak boyamalar/
+/Sosyal sorumluluk*/
+/biyografi*/
+/*letmelere g*/
+
+# Google Ads ham dışa aktarımları
+/Keyword Stats*.csv

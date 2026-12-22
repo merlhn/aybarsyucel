@@ -1,0 +1,35 @@
+---
+// Yapışkan üst bar: solda hamburger menü (Sanatçı, Grafiti – Duvar sanatı, Özel üretimler, İletişim) + logo, sağda WhatsApp.
+import LogoMark from './LogoMark.astro';
+import WaIcon from './WaIcon.astro';
+import { waLink } from '../config';
+const { current, waText = 'Merhaba Aybars, graffiti / duvar sanatı çalışması için görüşmek istiyorum.', wa = true } = Astro.props as { current?: 'sanatci' | 'eserler' | 'mural' | 'iletisim'; waText?: string; wa?: boolean };
+---
+<header class="mu-top">
+  <div class="mu-top-l">
+    <button class="mu-burger" type="button" aria-label="Menüyü aç" aria-expanded="false" aria-controls="mu-menu"><span></span><span></span><span></span></button>
+    <a class="logo" href="/" aria-label="Aybars Yücel — ana sayfa"><span class="logo-box"><LogoMark size={22} /></span>Aybars Yücel</a>
+  </div>
+  {wa && <a class="mu-wa" href={waLink(waText)} target="_blank" rel="noopener" aria-label="WhatsApp ile yazın" data-cta="whatsapp:mural-ust"><WaIcon /></a>}
+  <nav class="mu-menu" id="mu-menu" aria-label="Bölümler" hidden>
+    <a href="/sanatci" aria-current={current === 'sanatci' ? 'page' : undefined}><b>Sanatçı</b><span>Kişisel özgeçmişim ve çalışmalarım</span></a>
+    <a href="/mural" aria-current={current === 'mural' ? 'page' : undefined}><b>Graffiti – Duvar sanatı</b><span>Yaptığım tüm mural çalışmaları</span></a>
+    <a href="/eserler" aria-current={current === 'eserler' ? 'page' : undefined}><b>Özel üretimler</b><span>Seramik, mozaik ve diğer eserler</span></a>
+    <a href="/iletisim" aria-current={current === 'iletisim' ? 'page' : undefined}><b>İletişim</b><span>Telefon, WhatsApp, e-posta ve form</span></a>
+  </nav>
+</header>
+
+<script>
+  // Hamburger menü
+  const burger = document.querySelector<HTMLButtonElement>('.mu-burger')!;
+  const menu = document.getElementById('mu-menu')!;
+  const setMenu = (open: boolean) => { menu.hidden = !open; burger.setAttribute('aria-expanded', String(open)); burger.setAttribute('aria-label', open ? 'Menüyü kapat' : 'Menüyü aç'); document.querySelector('.mu-top')!.classList.toggle('is-open', open); };
+  burger.addEventListener('click', () => setMenu(menu.hidden));
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(false); });
+  document.addEventListener('click', (e) => { if (!menu.hidden && !(e.target as Element).closest('.mu-top')) setMenu(false); });
+
+  const top = document.querySelector('.mu-top')!;
+  const onScroll = () => top.classList.toggle('is-stuck', scrollY > 8);
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+
+</script>

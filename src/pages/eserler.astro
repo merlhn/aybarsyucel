@@ -1,0 +1,101 @@
+---
+// Özel üretimler: seramik, mozaik, illüstrasyon ve yaratıcı işler (duvar işleri /mural'da).
+import Base from '../layouts/Base.astro';
+import { waLink } from '../config';
+import SiteHeader from '../components/SiteHeader.astro';
+import GateFooter from '../components/GateFooter.astro';
+import ContactForm from '../components/ContactForm.astro';
+
+const img = (slug: string) => ({ src: `/img/eserler/${slug}.webp`, srcset: `/img/eserler/${slug}-640.webp 640w, /img/eserler/${slug}.webp 1400w` });
+const note = 'Aklınızda bir fikir mi var? Bana yazın, birlikte konuşalım.';
+
+// Görseller "+/seramik" ve "+/mozaik" klasörlerinden (public/img/eserler).
+const groups = [
+  { id: 'sprey', title: 'Sprey kutuları', head: 'Duvardan rafa',
+    text: ['Yıllarca duvar boyadığım sprey kutularını yeniden yorumluyorum. Her biri elde şekillendirilip tek tek boyanıyor.'],
+    cta: 'Özel üretim için iletişime geçin', wa: 'Merhaba Aybars, özel üretim sprey kutusu için görüşmek istiyorum.',
+    items: [
+      { slug: 'sprey-uclu', t: 'Üçlü sprey', m: 'Ne Kaldı? sergisi' },
+      { slug: 'sprey-kirik-tas', t: 'Taş üstünde', m: 'Ne Kaldı? sergisi' },
+      { slug: 'sprey-ezik-on', t: 'Well-worn spray', m: 'Zeitgeist – Anna Laudel' },
+      { slug: 'sprey-ezik-yan', t: 'Well-worn spray, yandan', m: 'Zeitgeist – Anna Laudel' },
+      { slug: 'sprey-besli', t: 'Beşli sprey', m: 'Çocuk Olmanın Şarkısı sergisi' },
+    ] },
+  { id: 'seramik', title: 'Seramik karolar', head: 'Mekâna özel, elde boyanmış karolar',
+    text: ['Mutfak, banyo, kafe tezgâhı ya da otel odası için tek karodan duvar panosuna kadar karo setleri tasarlıyorum. Sır altı boya ya da dekal baskıyla üretiyorum.'],
+    cta: 'Özel üretim için iletişime geçin', wa: 'Merhaba Aybars, özel üretim seramik karo için görüşmek istiyorum.',
+    items: [
+      { slug: 'elde-boyanmis-karolar-1', t: 'Elde boyanmış karolar', m: 'Sır altı boya' },
+      { slug: 'elde-boyanmis-karolar-2', t: 'Karo seti', m: 'Sır altı boya' },
+      { slug: 'firindan-cikan-karolar-1', t: 'Fırından yeni çıkanlar', m: 'Atölye' },
+      { slug: 'firindan-cikan-karolar-2', t: 'Fırın rafında', m: 'Atölye' },
+      { slug: 'karo-kafe-masasi', t: 'Karo kafe masası', m: 'Lacivert desenli karolar' },
+      { slug: 'ege-mutfagi-pirinc-musluk', t: 'Ege mutfağı', m: 'Tezgâh arası karolar' },
+      { slug: 'istanbul-penceresi-karo', t: 'Pencere denizliği', m: 'İstanbul' },
+      { slug: 'kahve-kosesi-karo', t: 'Kahve köşesi', m: 'Tezgâh arası karolar' },
+      { slug: 'gelibolu-cini-seridi', t: 'Pencere kenarı karo şeridi', m: 'Gelibolu' },
+      { slug: 'ege-mutfagi-nostaljik', t: 'Nostaljik mutfak', m: 'Ocak arkası karolar' },
+      { slug: 'gunesli-mutfak-karo', t: 'Güneşli mutfak', m: 'Lavabo arkası karolar' },
+      { slug: 'cay-kosesi-karo', t: 'Çay köşesi', m: 'Tezgâh arası karolar' },
+      { slug: 'ege-evi-lavabo', t: 'Taş lavabo', m: 'Ege evi' },
+    ] },
+  { id: 'mozaik', title: 'Mozaik', head: 'El yapımı seramik mozaikler',
+    text: ['Kapı numarası, kafe tabelası ya da dekoratif pano; seramik parçaları tek tek dizerek mekânınıza göre hazırlıyorum.'],
+    cta: 'Özel üretim için iletişime geçin', wa: 'Merhaba Aybars, özel üretim mozaik için görüşmek istiyorum.',
+    items: [
+      { slug: 'coffee-mozaik-pano', t: 'COFFEE panosu', m: 'Kafe' },
+      { slug: 'mozaik-kapi-numarasi-49', t: 'Kapı numarası 49', m: 'Çiçekli' },
+      { slug: 'mozaik-kapi-numarasi-113', t: 'Kapı numarası 113', m: 'Çiçekli' },
+      { slug: 'cicekli-mozaik-sutun', t: 'Çiçekli sütun', m: 'Dış mekân' },
+      { slug: 'mozaik-pizza-firini', t: 'Pizza fırını', m: 'Bahçe' },
+      { slug: 'mozaik-havuz', t: 'Havuz kenarı', m: 'Bahçe' },
+    ] },
+];
+
+---
+<Base
+  site="gate"
+  title="Özel Üretim Seramik Pano ve Mozaik | Aybars Yücel"
+  description="Mekâna özel, elde boyanmış seramik karolar ve panolar, el yapımı seramik mozaikler ve sprey kutuları. Sipariş üzerine üretim."
+  crumbs={[{ label: 'Özel üretimler' }]}
+>
+  <SiteHeader current="eserler" waText="Merhaba Aybars, eserlerinizle ilgileniyorum." />
+
+  <section class="wrap x-hero">
+    <h1>Özel üretimler</h1>
+    <p class="sub">Atölyemde boş zamanlarımda ürettiğim yaratıcı işlerimi buradan görebilirsiniz.</p>
+    <div class="chips x-chips" style="margin-top:28px">{groups.map((g) => <a href={`#${g.id}`}>{g.title}</a>)}</div>
+  </section>
+
+  {groups.map((g, gi) => (
+    <section id={g.id} class={`wrap x-section${gi === 0 ? ' tight' : ''}`}>
+      <div class="sec-head"><h2>{g.title}</h2><span class="rule"></span></div>
+      <div class="x-intro">
+        <h3>{g.head}</h3>
+        {g.text.map((p) => <p>{p}</p>)}
+      </div>
+      <ul class="mu-grid x-grid">
+        {g.items.map((w) => { const i = img(w.slug); return (
+          <li>
+            <figure>
+              <img src={i.src} srcset={i.srcset} sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" alt={`${w.t} — ${g.title.toLowerCase()}, Aybars Yücel`} loading="lazy" decoding="async" />
+              <figcaption><b>{w.t}</b><span>{w.m}</span></figcaption>
+            </figure>
+          </li>
+        ); })}
+      </ul>
+      <div class="x-cta">
+        <p>{note}</p>
+        <a class="btn btn-light btn-lg" href={waLink(g.wa)} target="_blank" rel="noopener" data-cta={`whatsapp:eserler-${g.id}`}>{g.cta}</a>
+      </div>
+    </section>
+  ))}
+
+  <section class="wrap x-section x-form" id="talep">
+    <div class="sec-head"><h2>Özel üretim talebi</h2><span class="rule"></span></div>
+    <p class="x-form-lead">Aklınızdaki işi kısaca yazın, size dönüş yapayım.</p>
+    <ContactForm yer="eserler" message button="Gönder" intro="Merhaba Aybars, özel üretim için görüşmek istiyorum." hint="Mesajınız (ne düşündüğünüz, yaklaşık ölçü ve adet…)" />
+  </section>
+
+  <div class="mu-ft"><GateFooter logo={false} /></div>
+</Base>

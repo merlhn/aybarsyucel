@@ -1,0 +1,129 @@
+---
+// Ortak sayfa iskeleti: <head> (SEO, paylaşım, ölçüm) + içerik. Başlık ve footer sayfaların kendisinde
+// (SiteHeader + GateFooter). Site yalnızca Türkçe. 5 dönüşüm sayfası (/, /sanatci, /mural, /eserler, /iletisim)
+// + src/data/seo.ts'deki SEO sayfaları ([slug].astro), footer link haritasından bağlı.
+import '@fontsource-variable/inter';
+import '../styles/global.css';
+import { SITE } from '../config';
+import { PERSON, personSchema } from '../data/person';
+import Lightbox from '../components/Lightbox.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  noindex?: boolean;
+  ogImage?: string;
+  ogAlt?: string;
+  ogTitle?: string;
+  ogDescription?: string;
+  crumbs?: { label: string; href?: string }[];
+  schema?: Record<string, unknown>[];
+  site?: 'gate';
+  /** SEO sayfaları: Google başlığı ve açıklaması sayfaya özel; paylaşım önizlemesi (og) yine sabit. */
+  seo?: boolean;
+}
+const { noindex, crumbs, schema = [], seo } = Astro.props;
+// Tüm sayfalar aynı başlık, açıklama ve paylaşım görseliyle görünür (sekme, Google, WhatsApp önizlemesi).
+const shareTitle = 'Aybars Yücel — Muralist';
+const shareDescription = 'Geçmiş projelerimi ve tüm yaratıcı işlerimi buradan görebilirsiniz.';
+// Google başlığı ve açıklaması her sayfada kendi props'undan gelir; paylaşım önizlemesi (og) her sayfada aynı kalır.
+const title = Astro.props.title;
+const description = Astro.props.description;
+const og = '/img/projeler/ev-cephesi-mural-aybars-yucel-og.jpg';
+const ogAlt = 'Aybars Yücel duvar resmi';
+const ogTitle = shareTitle, ogDescription = shareDescription;
+// Geçici Cloudflare adresi (workers.dev / pages.dev) dizine eklenmez; gerçek alan adı ayarlanınca kendiliğinden açılır.
+const preview = /\.(workers|pages)\.dev$/.test(Astro.site?.host ?? '');
+const abs = (path: string) => new URL(path, Astro.site).toString();
+// build.format 'file' sayfaları .html olarak üretir; canonical uzantısız adresi kullanır.
+const path = Astro.url.pathname.replace(/\.html$/, '').replace(/(.)\/$/, '$1');
+const canonical = abs(path);
+
+const business = {
+  '@context': 'https://schema.org',
+  '@type': 'Organization',
+  '@id': `${Astro.site}#isletme`,
+  name: SITE.name,
+  description: 'Muralist ve seramik sanatçısı Aybars Yücel: bina cephesi, kafe, okul ve ev için duvar resmi, grafiti ve mural; mekâna özel seramik pano ve mozaik.',
+  url: Astro.site?.toString(),
+  logo: abs('/icon-512.png'),
+  image: abs(og),
+  telephone: SITE.phoneDisplay.replace(/\s/g, ''),
+  areaServed: [{ '@type': 'Country', name: 'Türkiye' }, 'Worldwide'],
+  email: SITE.email,
+  knowsAbout: PERSON.knowsAbout,
+  founder: { '@id': `${Astro.site}#aybars` },
+  sameAs: [SITE.instagram, SITE.linkedin],
+};
+const breadcrumb = crumbs && {
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: [{ label: 'Ana sayfa', href: '/' }, ...crumbs].map((c, i) => ({
+    '@type': 'ListItem', position: i + 1, name: c.label, item: c.href ? abs(c.href) : canonical,
+  })),
+};
+---
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={canonical} />
+  <meta name="robots" content={noindex || preview ? 'noindex' : 'index, follow, max-image-preview:large'} />
+  <meta property="og:type" content="website" />
+  <meta property="og:locale" content="tr_TR" />
+  <meta property="og:title" content={ogTitle ?? title} />
+  <meta property="og:description" content={ogDescription ?? description} />
+  <meta property="og:url" content={canonical} />
+  <meta property="og:site_name" content="Aybars Yücel" />
+  <meta property="og:image" content={abs(og)} />
+  <meta property="og:image:secure_url" content={abs(og)} />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content={ogAlt} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content={abs(og)} />
+  <meta name="theme-color" content="#111111" />
+  {SITE.gsc && <meta name="google-site-verification" content={SITE.gsc} />}
+  {SITE.bing && <meta name="msvalidate.01" content={SITE.bing} />}
+  <link rel="icon" href="/favicon.ico" sizes="any" />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <script type="application/ld+json" set:html={JSON.stringify(business)} />
+  <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...personSchema(Astro.site) })} />
+  {breadcrumb && <script type="application/ld+json" set:html={JSON.stringify(breadcrumb)} />}
+  {schema.map((x) => <script type="application/ld+json" set:html={JSON.stringify({ '@context': 'https://schema.org', ...x })} />)}
+  {SITE.ga4 && (
+    <>
+      <script async src={`https://www.googletagmanager.com/gtag/js?id=${SITE.ga4}`}></script>
+      <script is:inline define:vars={{ id: SITE.ga4 }}>
+        window.dataLayer = window.dataLayer || [];
+        function gtag(){dataLayer.push(arguments);}
+        gtag('js', new Date()); gtag('config', id);
+      </script>
+    </>
+  )}
+  <script is:inline>
+    // data-cta taşıyan tıklamalar tek olay adıyla ölçülür: cta_click {cta, konum}
+    window.track = function (name, params) {
+      if (window.gtag) window.gtag('event', name, params);
+      (window.dataLayer = window.dataLayer || []).push(Object.assign({ event: name }, params));
+    };
+    document.addEventListener('click', function (e) {
+      var el = e.target.closest && e.target.closest('[data-cta]');
+      if (!el) return;
+      var parts = el.dataset.cta.split(':');
+      window.track('cta_click', { cta: parts[0], konum: parts[1] || '', sayfa: location.pathname });
+    });
+  </script>
+  <slot name="head" />
+</head>
+<body>
+  <main><slot /></main>
+  <Lightbox />
+</body>
+</html>

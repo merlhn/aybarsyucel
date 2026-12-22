@@ -1,0 +1,29 @@
+---
+// Tüm sayfalar: SEO link haritası (sayfayla kayar) + ekranın altına sabit tek satırlık şerit (WhatsApp, Instagram, LinkedIn, telif).
+import LogoMark from './LogoMark.astro';
+import Icon from './Icon.astro';
+import WaIcon from './WaIcon.astro';
+import SeoMap from './SeoMap.astro';
+import { SITE, waLink } from '../config';
+const { logo = true } = Astro.props as { logo?: boolean };
+---
+{logo && <a class="gate-logo logo" href="/" aria-label="Aybars Yücel — giriş"><span class="logo-box"><LogoMark size={22} /></span>Aybars Yücel</a>}
+<SeoMap />
+<footer class="gate-ft">
+  <div class="gate-ft-left">
+    <a class="gate-ft-ic" href={waLink('Merhaba Aybars!')} target="_blank" rel="noopener" aria-label="WhatsApp" data-cta="whatsapp:footer-ikon"><WaIcon /></a>
+    <a class="gate-ft-ic" href={SITE.instagram} target="_blank" rel="noopener me" aria-label="Instagram: @aybarsyucel" data-cta="instagram:footer-ikon"><Icon name="instagram" /></a>
+    <a class="gate-ft-ic" href={SITE.linkedin} target="_blank" rel="noopener me" aria-label="LinkedIn: Aybars Yücel" data-cta="linkedin:footer-ikon"><Icon name="linkedin" /></a>
+  </div>
+  <span class="gate-ft-copy">© {new Date().getFullYear()} Aybars Yücel. Tüm hakları saklıdır.</span>
+</footer>
+
+<script>
+  // Footer ekranın altına sabit; içeriğin altında kalmaması için yüksekliği --ft-h olarak sayfaya yazılır.
+  const ft = document.querySelector<HTMLElement>('.gate-ft');
+  if (ft) {
+    const set = () => document.documentElement.style.setProperty('--ft-h', `${ft.offsetHeight}px`);
+    set();
+    new ResizeObserver(set).observe(ft);
+  }
+</script>

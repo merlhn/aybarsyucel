@@ -1,0 +1,54 @@
+---
+// İletişim: klasik iletişim sayfası. Solda iletişim bilgileri, sağda mesaj formu; üstte ortak menü, altta tek satırlık footer.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import GateFooter from '../components/GateFooter.astro';
+import WaIcon from '../components/WaIcon.astro';
+import Icon from '../components/Icon.astro';
+import { SITE, waLink } from '../config';
+
+const channels = [
+  { icon: 'phone', label: 'Telefon', value: SITE.phoneDisplay, href: `tel:+${SITE.whatsapp}`, cta: 'telefon:iletisim' },
+  { icon: 'wa', label: 'WhatsApp', value: 'Mesaj gönderin', href: waLink('Merhaba Aybars!'), cta: 'whatsapp:iletisim', ext: true },
+  { icon: 'mail', label: 'E-posta', value: SITE.email, href: `mailto:${SITE.email}`, cta: 'eposta:iletisim' },
+  { icon: 'instagram', label: 'Instagram', value: '@aybarsyucel', href: SITE.instagram, cta: 'instagram:iletisim', ext: true },
+];
+---
+<Base
+  site="gate"
+  title="İletişim — Aybars Yücel"
+  description="Telefon, WhatsApp, e-posta ve form ile Aybars Yücel’e ulaşın: duvar resmi, graffiti, seramik pano, mozaik ve iş birlikleri için."
+>
+  <SiteHeader current="iletisim" waText="Merhaba Aybars!" />
+
+  <section class="wrap ct">
+    <header class="ct-head">
+      <p class="mu-kicker">İletişim</p>
+      <h1>Bana ulaşın</h1>
+      <p class="mu-sub">Graffiti ve duvar sanatı, sergi, atölye ya da iş birliği için yazabilirsiniz. Formu doldurun ya da aşağıdaki kanallardan doğrudan ulaşın.</p>
+    </header>
+
+    <div class="ct-grid">
+      <ul class="ct-list" aria-label="İletişim bilgileri">
+        {channels.map((c) => (
+          <li>
+            <a href={c.href} target={c.ext ? '_blank' : undefined} rel={c.ext ? 'noopener' : undefined} data-cta={c.cta}>
+              <span class="ct-ic">{c.icon === 'wa' ? <WaIcon /> : <Icon name={c.icon} />}</span>
+              <span class="ct-txt"><small>{c.label}</small><b>{c.value}</b></span>
+              <span class="ct-arr" aria-hidden="true">↗</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+
+      <div class="ct-form">
+        <h2>Mesaj gönderin</h2>
+        <p class="ct-form-sub">Bilgilerinizi bırakın, en kısa sürede size dönüş yapayım.</p>
+        <ContactForm yer="iletisim" message button="Gönder" intro="Merhaba Aybars, sizinle iletişime geçmek istiyorum." />
+      </div>
+    </div>
+  </section>
+
+  <div class="mu-ft"><GateFooter logo={false} /></div>
+</Base>

@@ -1,0 +1,17 @@
+---
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import GateFooter from '../components/GateFooter.astro';
+---
+<Base site="gate" title="Sayfa bulunamadı | Aybars Yücel" description="Aradığınız sayfa bulunamadı." noindex>
+  <SiteHeader waText="Merhaba Aybars!" />
+  <section class="wrap ct">
+    <header class="ct-head">
+      <p class="mu-kicker">404</p>
+      <h1>Bu duvar boş kalmış.</h1>
+      <p class="mu-sub">Aradığınız sayfa bulunamadı.</p>
+      <p style="margin-top:24px"><a class="btn btn-light" href="/">Ana sayfaya dön</a></p>
+    </header>
+  </section>
+  <div class="mu-ft"><GateFooter logo={false} /></div>
+</Base>

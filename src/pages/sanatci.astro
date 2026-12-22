@@ -1,0 +1,259 @@
+---
+// Sanatçı: Aybars Yücel'i anlatan sayfa. Kaynaklar: biyografi PDF'i, sanatçı portfolyosu ve CV'si,
+// "+/Sergiler", "+/workshoplar ve festivaller", "Sosyal sorumluluk duvar resimleri" (görseller public/img/sanatci).
+// İndirilebilir dosyalar public/indir'de.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import GateFooter from '../components/GateFooter.astro';
+
+const im = (slug: string) => ({ src: `/img/sanatci/${slug}.webp`, srcset: `/img/sanatci/${slug}-640.webp 640w, /img/sanatci/${slug}.webp 1400w` });
+
+const heroSlides: { slug: string; alt: string; pos?: string }[] = [
+  { slug: 'hero-koy-atolyesi', pos: 'center 12%', alt: 'Tavus kuşu tüyleri boyanmış duvarın önünde köyde çocuklarla resim atölyesinde Aybars Yücel' },
+  { slug: 'hero-portre-renkli-duvar', alt: 'Aybars Yücel renkli bir duvar resminin önünde' },
+  { slug: 'hero-ev-cephesi', alt: 'Aybars Yücel boyadığı ev cephesine bakarken' },
+  { slug: 'hero-cardak-okulu', alt: 'Çardak İlkokulu duvarına yapılmış kış temalı duvar resmi' },
+  { slug: 'hero-sprey-boyarken', alt: 'Duvara sprey boyayla çalışırken' },
+];
+
+const stats = [
+  { n: '300+', t: 'duvar resmi' },
+  { n: '6', t: 'ülke' },
+  { n: '50+', t: 'şehir' },
+  { n: '50+', t: 'okul ve atölye' },
+];
+
+const lines = [
+  { slug: 'portre-boyarken', kicker: '2013’ten bu yana', title: 'Duvar resmi', text: 'Renk, çocukluk ve umut üzerine büyük ölçekli duvarlar. Her duvar, bulunduğu yerin insanları ve hikâyeleriyle şekilleniyor.', href: '/mural', link: 'Duvar çalışmalarım' },
+  { slug: 'ne-kaldi-seramik-spreyler', kicker: '2025’ten bu yana · Artakalan', title: 'Yaratıcı çalışmalar', text: 'Duvarlarda başlayan çizgileri karolara, sprey kutularına ve küçük heykellere taşıyorum. Hafıza, suskunluk ve direnç üzerine daha içe dönük işler.', href: '/eserler', link: 'Özel üretimler' },
+];
+
+const shows = [
+  { slug: 'ne-kaldi-galeri', y: '2026', t: 'Ne Kaldı?', k: 'Kişisel sergi', p: 'Fikret Otyam Sanat Merkezi, Ankara' },
+  { slug: 'zeitgeist-afis', y: '2026', t: 'Zeitgeist', k: 'Karma sergi · seçilen sanatçı', p: 'Anna Laudel' },
+  { slug: 'cocuk-olmanin-sarkisi-spreyler', y: '2026', t: 'Çocuk Olmanın Şarkısı', k: 'Karma sergi', p: 'Ankara' },
+  { slug: 'mama-tablolar', y: '2019', t: 'Mama', k: 'Kişisel sergi', p: 'Eskişehir' },
+  { slug: 'mixer-aslan-gravur', y: '2016', t: 'Mixer Galeri', k: 'Karma sergi · gravür', p: 'İstanbul' },
+];
+const moreShows = [
+  { y: '2026', t: 'Tek Yürek', k: 'Karma sergi', p: 'Gelibolu Sanat, Gelibolu' },
+  { y: '2021', t: '50 İllüstratör Bir Arada', k: 'Karma sergi', p: 'Kuşadası' },
+  { y: '2016', t: 'The Natural Eye Mall Galleri', k: 'Karma sergi', p: 'Londra' },
+  { y: '—', t: 'Doğada Sanat Programı', k: 'Katılımcı sanatçı', p: '' },
+];
+
+const neKaldi = ['ne-kaldi-hic-karolar', 'ne-kaldi-artik-ya', 'ne-kaldi-sprey-tas', 'ne-kaldi-kaide'];
+
+const talks = [
+  { slug: 'tedx-konusma', t: 'TEDx konuşması' },
+  { slug: 'okul-konusmasi', t: 'Okul söyleşisi' },
+  { slug: 'denizli-otobus-atolyesi', t: 'Otobüsümü Tasarlıyorum · Denizli' },
+  { slug: 'cocuklarla-boyama', t: 'Çocuklarla duvar boyama' },
+  { slug: 'atolye-cocuklar', t: 'Atölye' },
+  { slug: 'festival-gece', t: 'Festival' },
+];
+const talkList = [
+  'TEDx Eskişehir · Limit ve Limitsizlik (2023)',
+  'MEF Üniversitesi (2017) · Eskişehir Osmangazi Üniversitesi (2017) · Samsun 19 Mayıs Üniversitesi (2018)',
+  'Bahçeşehir Koleji söyleşisi',
+  'Denizli Büyükşehir Belediyesi · Otobüsümü Tasarlıyorum atölyesi',
+  'Bademlik Tasarım Festivali · ödül / seçki',
+  'Ankara Coffee Fest, İzmir Gençlik Festivali, Patifest, 19 Mayıs Kuğulu Park festivali',
+];
+
+const community = ['kahev-koy-okulu', 'kahev-cocuklar', 'koy-cocuklari-baykus', 'koy-duvari-tavus'];
+
+const press = [
+  { t: 'TRT · İzler ve Çizgiler', s: 'Belgesel, konuk sanatçı' },
+  { t: 'Hürriyet Pazar', s: '“Sanatın herkes tarafından görülebilir ve ulaşılabilir olması gerek”', href: 'https://www.hurriyet.com.tr/kelebek/hurriyet-pazar/sanatin-herkes-tarafindan-gorulebilir-ve-ulasilabilir-olmasi-gerek-43028519' },
+  { t: 'TEDx', s: 'Konuşmacı', href: 'https://www.ted.com/tedx/events/50323' },
+  { t: 'ListeList', s: 'Söyleşi', href: 'https://listelist.com/aybars-yucel' },
+];
+
+const files = [
+  { href: '/indir/aybars-yucel-portfolyo-2026.pdf', cover: 'kapak-portfolyo', t: 'Sanatçı portfolyosu 2026', s: 'Mural, seramik ve kamusal alan işleri · PDF · 3 MB' },
+  { href: '/indir/aybars-yucel-mural-portfolyo-2026.pdf', cover: 'kapak-mural-portfolyo', t: 'Mural portfolyosu 2026', s: 'Seçilmiş duvar resimleri · PDF · 17 MB' },
+  { href: '/indir/aybars-yucel-cv.pdf', cover: 'kapak-cv', t: 'Özgeçmiş (CV)', s: 'Eğitim, sergiler, iş birlikleri · PDF · 0,2 MB' },
+];
+
+// Kişi bilgisi src/data/person.ts'de (tüm sayfalarda aynı #aybars); bu sayfa onun profil sayfası.
+const profile = { '@type': 'ProfilePage', '@id': new URL('/sanatci#profil', Astro.site).toString(), url: new URL('/sanatci', Astro.site).toString(), inLanguage: 'tr', mainEntity: { '@id': `${Astro.site}#aybars` } };
+---
+<Base
+  site="gate"
+  title="Aybars Yücel — Muralist ve Seramik Sanatçısı"
+  description="Muralist ve seramik sanatçısı Aybars Yücel: 6 ülkede 300’ü aşkın duvar, sergiler, atölyeler ve biyografi. Portfolyo ve CV’yi indirin."
+  ogImage="/img/sanatci/hero-portre-renkli-duvar.webp"
+  ogAlt="Aybars Yücel renkli bir duvar resminin önünde"
+  schema={[profile]}
+>
+  <SiteHeader current="sanatci" wa={false} />
+
+  <section class="wrap sn-hero">
+    <div class="sn-hero-copy">
+      <p class="mu-kicker">Sanatçı · Muralist · Seramik</p>
+      <h1>Aybars Yücel</h1>
+      <div class="sn-hero-act">
+        <a class="btn btn-light" href="#indir">Portfolyo ve CV indir <span aria-hidden="true">↓</span></a>
+        <a class="link" href="#biyografi">Biyografi <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+    <div class="sn-hero-img mu-slider" aria-roledescription="carousel" aria-label="Aybars Yücel duvar başında">
+      <div class="mu-slides">
+        {heroSlides.map((h, i) => (
+          <figure class="mu-slide" aria-roledescription="slide" aria-label={`${i + 1} / ${heroSlides.length}`}>
+            <img src={im(h.slug).src} srcset={im(h.slug).srcset} sizes="(max-width: 900px) 100vw, 42vw" style={h.pos ? `object-position: ${h.pos}` : undefined} alt={h.alt} fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} />
+          </figure>
+        ))}
+      </div>
+      <div class="mu-dots">{heroSlides.map((_, i) => <button type="button" aria-label={`${i + 1}. görsel`} aria-current={i === 0 ? 'true' : undefined}></button>)}</div>
+    </div>
+  </section>
+
+  <section class="wrap sn-stats" aria-label="Rakamlarla">
+    {stats.map((s) => <div><b>{s.n}</b><span>{s.t}</span></div>)}
+  </section>
+
+  <section class="wrap mu-sec" id="biyografi">
+    <div class="sec-head"><h2>Biyografi</h2><span class="rule"></span></div>
+    <div class="sn-bio">
+      <div class="sn-bio-text">
+        <p>1990’da İstanbul’da doğdum. Selçuk Üniversitesi’nde Makine Resim Teknikerliği, Eskişehir Osmangazi Üniversitesi’nde Görsel İletişim Tasarımı okudum. Bugün Gelibolu’da, Çanakkale’de yaşıyor ve üretiyorum.</p>
+        <p>2013’ten bu yana Türkiye’de ve yurt dışında 50’den fazla şehirde 300’ü aşkın duvar resmi ve kamusal sanat çalışması yaptım. Barış için duvar boyamaya Libya’ya gittim; Tanzanya’da çocuklara ders verdim ve duvar resimleri yaptım.</p>
+        <p>Türkiye Graffiti Derneği’nin ve Anadolu Stili Graffiti Festivali’nin kurucu üyelerindenim. Köylerde çocuklarla sanat atölyeleri ve katılımcı duvar projeleri yürüttüm, KAHEV’in Renkli Köyler projesinde yer aldım.</p>
+        <p>2025’ten bu yana Artakalan adıyla seramik karolar, küçük heykeller ve sprey kutuları üretiyorum. 2026’da Ankara’da açtığım <i>Ne Kaldı?</i> kişisel sergisinde duvar ve seramik işlerimi bir araya getirdim.</p>
+      </div>
+      <figure class="sn-bio-img">
+        <img src={im('portre-yuz-boyarken').src} srcset={im('portre-yuz-boyarken').srcset} sizes="(max-width: 900px) 100vw, 40vw" alt="Aybars Yücel sprey boyayla bir portre boyarken" loading="lazy" />
+      </figure>
+    </div>
+    <dl class="sn-facts">
+      <div><dt>Doğum</dt><dd>1990, İstanbul</dd></div>
+      <div><dt>Yaşadığı yer</dt><dd>Gelibolu, Çanakkale</dd></div>
+      <div><dt>Eğitim</dt><dd>Eskişehir Osmangazi Üniv. · Görsel İletişim Tasarımı<br />Selçuk Üniv. · Makine Resim Teknikerliği</dd></div>
+      <div><dt>İş birlikleri</dt><dd>TRT, Almanya Büyükelçiliği, Ankara, İzmir, Eskişehir ve Denizli büyükşehir belediyeleri, Kadıköy ve Çankaya belediyeleri, Greenpeace, Vodafone, Galatasaray SK</dd></div>
+    </dl>
+  </section>
+
+  <section class="wrap mu-sec">
+    <div class="sec-head"><h2>Üretim alanlarım</h2><span class="rule"></span></div>
+    <div class="sn-lines">
+      {lines.map((l) => (
+        <a class="sn-line" href={l.href}>
+          <img src={im(l.slug).src} srcset={im(l.slug).srcset} sizes="(max-width: 900px) 100vw, 50vw" alt={l.title} loading="lazy" />
+          <span class="sn-line-txt">
+            <small>{l.kicker}</small>
+            <b>{l.title}</b>
+            <span>{l.text}</span>
+            <em>{l.link} <span aria-hidden="true">↗</span></em>
+          </span>
+        </a>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap mu-sec" id="sergiler">
+    <div class="sec-head"><h2>Sergiler</h2><span class="rule"></span></div>
+    <ul class="sn-shows">
+      {shows.map((s) => (
+        <li>
+          <img src={im(s.slug).src} srcset={im(s.slug).srcset} sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" alt={`${s.t} sergisi`} loading="lazy" />
+          <span class="sn-show-y">{s.y}</span>
+          <b>{s.t}</b>
+          <span>{s.k} · {s.p}</span>
+        </li>
+      ))}
+    </ul>
+    <ul class="sn-more">
+      {moreShows.map((s) => <li><span>{s.y}</span><b>{s.t}</b><em>{s.k}{s.p && ` · ${s.p}`}</em></li>)}
+    </ul>
+
+    <div class="sn-feature">
+      <div class="sn-feature-txt">
+        <p class="mu-kicker">Son kişisel sergi · 2026</p>
+        <h3>Ne Kaldı?</h3>
+        <p>Fikret Otyam Sanat Merkezi’nde açtığım sergide duvar pratiğimi ve Artakalan seramiklerini bir araya getirdim: kırık taşlara yerleşen karolar, sprey kutuları ve duvarlara doğrudan çizilen figürler.</p>
+      </div>
+      <ul class="sn-feature-grid">
+        {neKaldi.map((s) => <li><img src={im(s).src} srcset={im(s).srcset} sizes="(max-width: 600px) 50vw, 25vw" alt="Ne Kaldı? sergisinden" loading="lazy" /></li>)}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap mu-sec" id="atolyeler">
+    <div class="sec-head"><h2>Atölyeler ve konuşmalar</h2><span class="rule"></span></div>
+    <ul class="mu-grid sn-grid">
+      {talks.map((w) => (
+        <li><figure>
+          <img src={im(w.slug).src} srcset={im(w.slug).srcset} sizes="(max-width: 600px) 50vw, 33vw" alt={w.t} loading="lazy" />
+          <figcaption><b>{w.t}</b></figcaption>
+        </figure></li>
+      ))}
+    </ul>
+    <ul class="sn-list">{talkList.map((t) => <li>{t}</li>)}</ul>
+  </section>
+
+  <section class="wrap mu-sec" id="sosyal-sorumluluk">
+    <div class="sec-head"><h2>Sosyal sorumluluk projeleri</h2><span class="rule"></span></div>
+    <p class="sn-p">Köy okullarında, kırsalda ve farklı ülkelerde yerel halkla ve çocuklarla birlikte duvar boyuyorum. KAHEV’in Renkli Köyler projesiyle köy okullarını boyadım; Libya ve Tanzanya’da uzun süreli projelerde çalıştım.</p>
+    <ul class="mu-grid sn-grid four">
+      {community.map((s) => (
+        <li><figure><img src={im(s).src} srcset={im(s).srcset} sizes="(max-width: 600px) 50vw, 25vw" alt="Köyde çocuklarla yapılan duvar resmi" loading="lazy" /></figure></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap mu-sec" id="basin">
+    <div class="sec-head"><h2>Basında</h2><span class="rule"></span></div>
+    <ul class="sn-press">
+      {press.map((p) => (
+        <li>{p.href
+          ? <a href={p.href} target="_blank" rel="noopener"><b>{p.t}</b><span>{p.s}</span><i aria-hidden="true">↗</i></a>
+          : <div><b>{p.t}</b><span>{p.s}</span></div>}</li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap mu-sec" id="indir">
+    <div class="sec-head"><h2>Portfolyo ve CV</h2><span class="rule"></span></div>
+    <ul class="sn-files">
+      {files.map((f) => (
+        <li><a href={f.href} download data-cta={`indir:${f.cover}`}>
+          <img src={`/img/sanatci/${f.cover}.webp`} alt="" loading="lazy" />
+          <span class="sn-file-txt"><b>{f.t}</b><span>{f.s}</span></span>
+          <span class="sn-dl">İndir <span aria-hidden="true">↓</span></span>
+        </a></li>
+      ))}
+    </ul>
+  </section>
+
+  <section class="wrap mu-sec sn-cta">
+    <h2>İş birliği için</h2>
+    <p>Bir projeniz varsa yazın, birlikte konuşalım.</p>
+    <a class="btn btn-light btn-lg" href="/iletisim" data-cta="iletisim:sanatci">İletişime geçin</a>
+  </section>
+
+  <div class="mu-ft"><GateFooter logo={false} /></div>
+</Base>
+
+<script>
+  // Hero slaytı: 2,5 sn'de bir kayar; üzerine gelince durur, noktalarla da geçilir.
+  const slider = document.querySelector<HTMLElement>('.mu-slider');
+  if (slider) {
+    const track = slider.querySelector<HTMLElement>('.mu-slides')!;
+    const dots = [...slider.querySelectorAll<HTMLButtonElement>('.mu-dots button')];
+    let i = 0, timer = 0;
+    const go = (n: number) => {
+      i = (n + dots.length) % dots.length;
+      track.style.transform = `translateX(-${i * 100}%)`;
+      dots.forEach((d, k) => d.toggleAttribute('aria-current', k === i));
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const play = () => { if (!reduce) { clearInterval(timer); timer = window.setInterval(() => go(i + 1), 2500); } };
+    dots.forEach((d, k) => d.addEventListener('click', () => { go(k); play(); }));
+    slider.addEventListener('mouseenter', () => clearInterval(timer));
+    slider.addEventListener('mouseleave', play);
+    document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : play()));
+    play();
+  }
+</script>

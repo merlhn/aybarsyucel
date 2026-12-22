@@ -1,0 +1,115 @@
+---
+// Sitedeki tüm görseller tıklanınca büyük hâliyle pop-up'ta açılır (Base'e eklidir, her sayfada çalışır).
+// Görsel listesi tıklama anında sayfadaki görünür görsellerden kurulur; oklar, ← → tuşları ve kaydırma ile gezilir.
+// Hariç: logo/ikonlar (main dışında), bağlantı içindeki görseller (a[href]: kart tıklanınca kendi sayfasına gitsin; indirme kapakları da dahil) ve data-no-zoom taşıyanlar.
+---
+<dialog class="gw-box" aria-label="Büyük görsel">
+  <div class="gw-bar">
+    <p class="gw-title"></p>
+    <button type="button" class="gw-x" aria-label="Kapat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" /></svg></button>
+  </div>
+  <figure><img alt="" /></figure>
+  <div class="gw-ctrl">
+    <button type="button" class="gw-prev" aria-label="Önceki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" /></svg></button>
+    <span class="gw-count" aria-live="polite"></span>
+    <button type="button" class="gw-next" aria-label="Sonraki"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7" /></svg></button>
+  </div>
+</dialog>
+
+<script>
+  const box = document.querySelector<HTMLDialogElement>('dialog.gw-box')!;
+  const big = box.querySelector('img')!;
+  const title = box.querySelector<HTMLElement>('.gw-title')!;
+  const count = box.querySelector<HTMLElement>('.gw-count')!;
+  const SKIP = 'a[href], [data-no-zoom], dialog';
+
+  // Büyütülebilir öğe: data-zoom taşıyan sarmalayıcı (ör. ana sayfa seçkisi) ya da main içindeki tekil <img>.
+  const zoomables = () => {
+    const out: HTMLElement[] = [];
+    document.querySelectorAll<HTMLElement>('main [data-zoom], main img').forEach((el) => {
+      if (el.closest(SKIP)) return;
+      if (el.tagName === 'IMG' && el.closest('[data-zoom]')) return;
+      out.push(el);
+    });
+    return out;
+  };
+  const visible = (el: HTMLElement) => el.getClientRects().length > 0 && getComputedStyle(el).visibility !== 'hidden';
+  const imgOf = (el: HTMLElement) => (el.tagName === 'IMG' ? (el as HTMLImageElement) : el.querySelector('img')!);
+  // En büyük kaynak: data-large > srcset'teki en geniş > src.
+  const largeSrc = (el: HTMLElement) => {
+    if (el.dataset.large) return el.dataset.large;
+    const img = imgOf(el);
+    const set = img.getAttribute('srcset');
+    if (set) {
+      const best = set.split(',').map((s) => s.trim().split(/\s+/)).sort((a, b) => parseInt(b[1] || '0') - parseInt(a[1] || '0'))[0];
+      if (best?.[0]) return best[0];
+    }
+    return img.currentSrc || img.src;
+  };
+  const caption = (el: HTMLElement) => {
+    const cap = el.querySelector('.gw-cap');
+    if (cap) return cap.innerHTML;
+    // figcaption içindeki parçalar: ilki kalın başlık, kalanı gri alt bilgi (ör. "İzmir Fen Lisesi  İzmir").
+    const fc = el.closest('figure, li')?.querySelector('figcaption');
+    const parts = fc ? [...fc.children].map((c) => c.textContent!.trim()).filter(Boolean) : [];
+    if (fc && !parts.length && fc.textContent!.trim()) parts.push(fc.textContent!.trim());
+    if (!parts.length) parts.push(imgOf(el).alt || '');
+    const b = document.createElement('b');
+    b.textContent = parts[0];
+    const s = document.createElement('span');
+    s.textContent = parts.slice(1).join(' · ');
+    return b.outerHTML + (s.textContent ? s.outerHTML : '');
+  };
+
+  let list: HTMLElement[] = [];
+  let cur = 0;
+  const show = (n: number) => {
+    cur = (n + list.length) % list.length;
+    const el = list[cur];
+    big.src = largeSrc(el);
+    big.alt = imgOf(el).alt;
+    title.innerHTML = caption(el);
+    count.textContent = `${cur + 1} / ${list.length}`;
+    box.querySelector<HTMLElement>('.gw-ctrl')!.style.visibility = list.length > 1 ? '' : 'hidden';
+  };
+  const open = (el: HTMLElement) => {
+    list = zoomables().filter(visible);
+    const i = list.indexOf(el);
+    show(i < 0 ? 0 : i);
+    if (!box.open) box.showModal();
+  };
+
+  // Görsellere imleç, klavye erişimi ve ekran okuyucu etiketi.
+  const mark = () => zoomables().forEach((el) => {
+    el.classList.add('zoomable');
+    if (el.tagName === 'IMG' && !el.hasAttribute('tabindex')) {
+      el.tabIndex = 0;
+      el.setAttribute('role', 'button');
+      el.setAttribute('aria-label', `Büyüt: ${(el as HTMLImageElement).alt || 'görsel'}`);
+    }
+  });
+  mark();
+
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    if (t.closest('dialog')) return;
+    const el = (t.closest('main [data-zoom]') as HTMLElement) || (t.tagName === 'IMG' && t.closest('main') ? t : null);
+    if (!el || el.closest(SKIP)) return;
+    e.preventDefault();
+    e.stopPropagation();
+    open(el);
+  }, true);
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement;
+    if ((e.key === 'Enter' || e.key === ' ') && t.tagName === 'IMG' && t.classList.contains('zoomable')) { e.preventDefault(); open(t); }
+  });
+
+  box.querySelector('.gw-x')!.addEventListener('click', () => box.close());
+  box.querySelector('.gw-prev')!.addEventListener('click', () => show(cur - 1));
+  box.querySelector('.gw-next')!.addEventListener('click', () => show(cur + 1));
+  box.addEventListener('click', (e) => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') show(cur - 1); if (e.key === 'ArrowRight') show(cur + 1); });
+  let x0 = 0;
+  box.addEventListener('touchstart', (e) => { x0 = e.touches[0].clientX; }, { passive: true });
+  box.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x0; if (Math.abs(dx) > 50) show(cur + (dx < 0 ? 1 : -1)); }, { passive: true });
+</script>

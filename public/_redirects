@@ -1,0 +1,15 @@
+# Eski WordPress sitesinin gerçek sayfaları -> yeni karşılıkları (Google'daki eski linkler boşa düşmesin)
+/ozgecmis /sanatci 301
+/ozgecmis/ /sanatci 301
+/sergiler /sanatci 301
+/sergiler/ /sanatci 301
+/projeler /mural 301
+/projeler/ /mural 301
+/about-me /sanatci 301
+/about-me/ /sanatci 301
+/about-us /sanatci 301
+/about-us/ /sanatci 301
+/services /mural 301
+/services/ /mural 301
+/faq /mural 301
+/faq/ /mural 301

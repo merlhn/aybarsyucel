@@ -1,0 +1,135 @@
+---
+// SEO sayfaları (src/data/seo.ts): Google'dan gelen ziyaretçiyi bilgilendirip dönüşüm sayfasına (/mural, /eserler) gönderir.
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import GateFooter from '../components/GateFooter.astro';
+import WaIcon from '../components/WaIcon.astro';
+import { seoPages, groups, SEO_PUBLISHED, type SeoPage } from '../data/seo';
+import { PERSON } from '../data/person';
+import { waLink } from '../config';
+
+export function getStaticPaths() {
+  return seoPages.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+const { page } = Astro.props as { page: SeoPage };
+const g = { ...groups[page.group], ...page.link };
+const related = seoPages.filter((p) => p.group === page.group && p.slug !== page.slug);
+const src = (i: SeoPage['images'][number]) => ({ src: `/img/${i.dir}/${i.slug}.webp`, srcset: `/img/${i.dir}/${i.slug}-640.webp 640w, /img/${i.dir}/${i.slug}.webp 1400w` });
+const site = Astro.site?.toString() ?? '/';
+const published = page.published ?? SEO_PUBLISHED;
+const updated = page.updated ?? published;
+const trDate = (d: string) => new Date(`${d}T12:00:00`).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' });
+const author = { '@type': 'Person', '@id': `${site}#aybars`, name: 'Aybars Yücel', url: new URL('/sanatci', site).toString() };
+const pageUrl = new URL(`/${page.slug}`, site).toString();
+
+const images = page.images.map((i) => new URL(src(i).src, site).toString());
+const schema: Record<string, unknown>[] = [
+  { '@type': page.kind === 'Article' ? 'Article' : 'WebPage', '@id': `${pageUrl}#sayfa`, url: pageUrl, headline: page.h1, name: page.title, description: page.description, abstract: page.summary, inLanguage: 'tr', datePublished: published, dateModified: updated, author, publisher: { '@id': `${site}#isletme` }, image: images,
+    ...(page.kind === 'Service' ? { mainEntity: { '@id': `${pageUrl}#hizmet` } } : {}) },
+  ...(page.kind === 'Service'
+    ? [{ '@type': 'Service', '@id': `${pageUrl}#hizmet`, name: page.h1, serviceType: page.nav, description: page.description, provider: { '@id': `${site}#isletme` }, areaServed: { '@type': 'Country', name: 'Türkiye' }, image: images }]
+    : []),
+  { '@type': 'FAQPage', mainEntity: page.faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+<Base seo site="gate" title={page.title} description={page.description} crumbs={[{ label: g.label, href: g.href }, { label: page.nav }]} schema={schema}>
+  <SiteHeader current={g.header} waText={g.wa} />
+
+  <article class="seo">
+    <header class="wrap seo-hero">
+      <p class="mu-kicker">{page.kicker}</p>
+      <h1>{page.h1}</h1>
+      <p class="seo-lead">{page.lead}</p>
+      <p class="seo-by">
+        <a href="/sanatci" rel="author">Aybars Yücel</a><span>Muralist ve seramik sanatçısı</span>
+        <span>{updated !== published ? 'Güncelleme: ' : ''}<time datetime={updated}>{trDate(updated)}</time></span>
+      </p>
+      <div class="seo-actions">
+        <a class="btn btn-light btn-lg" href={g.href} data-cta={`seo:${page.slug}-ust`}>{g.go} <span aria-hidden="true">→</span></a>
+        <a class="btn btn-wa btn-lg" href={waLink(g.wa)} target="_blank" rel="noopener" data-cta={`whatsapp:${page.slug}-ust`}><WaIcon /> WhatsApp</a>
+      </div>
+    </header>
+
+    <div class="wrap seo-sum">
+      <p class="seo-sum-h">Kısaca</p>
+      <p>{page.summary}</p>
+    </div>
+
+    {page.gallery && <h2 class="wrap seo-gal-h">{page.gallery}</h2>}
+    <ul class="wrap mu-grid seo-grid">
+      {page.images.map((i, n) => { const im = src(i); return (
+        <li>
+          <figure>
+            <img src={im.src} srcset={im.srcset} sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" alt={i.alt} loading={n < 3 ? 'eager' : 'lazy'} decoding="async" />
+            <figcaption><b>{i.t}</b><span>{i.m}</span></figcaption>
+          </figure>
+        </li>
+      ); })}
+    </ul>
+
+    <div class="wrap seo-body">
+      {page.sections.map((sec) => (
+        <section>
+          <h2>{sec.h}</h2>
+          {sec.p.map((t) => <p>{t}</p>)}
+          {sec.list && <ul>{sec.list.map((li) => <li>{li}</li>)}</ul>}
+          {sec.table && (
+            <div class="seo-table">
+              <table>
+                <thead><tr>{sec.table.head.map((c) => <th scope="col">{c}</th>)}</tr></thead>
+                <tbody>{sec.table.rows.map((r) => <tr>{r.map((c, i) => i === 0 ? <th scope="row">{c}</th> : <td>{c}</td>)}</tr>)}</tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      ))}
+    </div>
+
+    <section class="wrap seo-faq">
+      <div class="sec-head"><h2>Sıkça sorulan sorular</h2><span class="rule"></span></div>
+      <div class="mu-faq">
+        {page.faq.map((f, i) => (
+          <details open={i === 0}>
+            <summary>{f.q}<span class="mu-pm" aria-hidden="true"></span></summary>
+            <p>{f.a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+
+    {page.sources && (
+      <section class="wrap seo-src">
+        <h2>Kaynaklar</h2>
+        <ul>{page.sources.map((x) => <li><a href={x.href} target="_blank" rel="noopener">{x.label}</a></li>)}</ul>
+      </section>
+    )}
+
+    <aside class="wrap seo-author" aria-label="Yazar hakkında">
+      <img src="/img/sanatci/portre-boyarken-640.webp" alt="Aybars Yücel duvara resim yaparken" loading="lazy" decoding="async" />
+      <div>
+        <p class="seo-author-k">Yazar hakkında</p>
+        <p class="seo-author-n"><a href="/sanatci" rel="author">{PERSON.name}</a> · {PERSON.jobTitle}</p>
+        <p class="seo-author-f">{PERSON.facts[0]}</p>
+      </div>
+    </aside>
+
+    <section class="wrap seo-cta">
+      <h2>{page.cta.h}</h2>
+      <p>{page.cta.p}</p>
+      <div class="seo-actions">
+        <a class="btn btn-light btn-lg" href={g.href} data-cta={`seo:${page.slug}-alt`}>{g.go} <span aria-hidden="true">→</span></a>
+        <a class="btn btn-wa btn-lg" href={waLink(g.wa)} target="_blank" rel="noopener" data-cta={`whatsapp:${page.slug}-alt`}><WaIcon /> WhatsApp</a>
+      </div>
+    </section>
+
+    {related.length > 0 && (
+      <nav class="wrap seo-rel" aria-label="İlgili sayfalar">
+        <p>{g.label} hakkında</p>
+        <ul>{related.map((r) => <li><a href={`/${r.slug}`}>{r.nav} <span aria-hidden="true">→</span></a></li>)}</ul>
+      </nav>
+    )}
+  </article>
+
+  <div class="mu-ft"><GateFooter logo={false} /></div>
+</Base>

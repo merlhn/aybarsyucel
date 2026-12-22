@@ -1,0 +1,101 @@
+---
+// İletişim formu: ad soyad, telefon, e-posta (+ isteğe bağlı mesaj), iki zorunlu onay ve aydınlatma metni.
+// Uç nokta (SITE.formEndpoint) tanımlıysa talep oraya düşer; değilse bilgiler hazır bir WhatsApp mesajıyla Aybars'a gider.
+const { yer = 'form', message = false, button = 'Beni arayın', intro = 'Merhaba Aybars, grafiti / duvar sanatı çalışması için görüşmek istiyorum.', hint = 'Mesajınız (duvarın yeri, yaklaşık ölçüsü, aklınızdaki fikir…)' } = Astro.props as { yer?: string; message?: boolean; button?: string; intro?: string; hint?: string };
+---
+<form class={`mu-form${message ? ' has-msg' : ''}`} data-mu-form data-yer={yer} data-intro={intro} novalidate>
+  <label><span class="sr-only">Ad soyad</span><input name="ad" type="text" autocomplete="name" placeholder="Ad soyad" required minlength="3" /></label>
+  <label><span class="sr-only">Telefon</span><input name="telefon" type="tel" inputmode="tel" autocomplete="tel" placeholder="Telefon (05xx xxx xx xx)" required /></label>
+  <label><span class="sr-only">E-posta</span><input name="eposta" type="email" inputmode="email" autocomplete="email" placeholder="E-posta" required /></label>
+  {message && <label class="mu-msg"><span class="sr-only">Mesajınız</span><textarea name="mesaj" rows="5" placeholder={hint}></textarea></label>}
+  <label class="mu-check"><input type="checkbox" name="onay_kvkk" required /><span><a href="#kvkk" data-kvkk>Aydınlatma metnini</a> okudum; ad soyad, telefon ve e-posta bilgilerimin, talebime dönüş yapılması amacıyla işlenmesine onay veriyorum.</span></label>
+  <label class="mu-check"><input type="checkbox" name="onay_iletisim" required /><span>Talebim hakkında benimle <b>telefon, WhatsApp ve e-posta</b> aracılığıyla iletişime geçilmesine onay veriyorum.</span></label>
+  <button class="btn btn-light btn-lg" type="submit"><span class="spin" aria-hidden="true"></span><span class="btn-label" data-label={button}>{button}</span></button>
+  <p class="mu-form-note" data-msg>Bilgileriniz yalnızca size dönüş yapmak için kullanılır, üçüncü kişilerle paylaşılmaz.</p>
+  <div class="mu-done" role="status" aria-live="polite" hidden>
+    <span class="mu-done-ic" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg></span>
+    <p class="mu-done-t">Talebiniz alındı</p>
+    <p class="mu-done-s" data-done></p>
+  </div>
+  <details class="mu-kvkk" id="kvkk">
+    <summary>Aydınlatma metni</summary>
+    <p>Bu formda paylaştığınız ad soyad, telefon ve e-posta bilgileri, 6698 sayılı Kişisel Verilerin Korunması Kanunu kapsamında veri sorumlusu Aybars Yücel tarafından yalnızca talebinize dönüş yapmak, teklif hazırlamak ve sizinle telefon, WhatsApp veya e-posta üzerinden iletişim kurmak amacıyla işlenir. Bilgileriniz üçüncü kişilerle paylaşılmaz, pazarlama amacıyla kullanılmaz ve talebiniz sonuçlandıktan sonra gereğinden uzun süre saklanmaz. Verilerinize erişme, düzeltilmesini ya da silinmesini isteme haklarınızı kullanmak için WhatsApp üzerinden bana ulaşabilirsiniz. Onayınızı dilediğiniz zaman geri alabilirsiniz.</p>
+  </details>
+</form>
+
+<script>
+  import { SITE } from '../config';
+
+  // Form: ad soyad + telefon. Uç nokta (SITE.formEndpoint) tanımlıysa talep oraya düşer;
+  // tanımlı değilse ya da hata olursa bilgiler hazır bir WhatsApp mesajıyla Aybars'a gider.
+  const clean = (v: string) => v.replace(/[^\d+]/g, '');
+  document.querySelectorAll<HTMLFormElement>('form[data-mu-form]').forEach((form) => {
+    const msg = form.querySelector<HTMLElement>('[data-msg]')!;
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const ad = (form.elements.namedItem('ad') as HTMLInputElement);
+      const tel = (form.elements.namedItem('telefon') as HTMLInputElement);
+      const mail = (form.elements.namedItem('eposta') as HTMLInputElement);
+      const digits = clean(tel.value).replace(/^\+?90/, '').replace(/^0/, '');
+      ad.setCustomValidity(ad.value.trim().length < 3 ? 'Lütfen adınızı ve soyadınızı yazın.' : '');
+      tel.setCustomValidity(/^5\d{9}$/.test(digits) || digits.length >= 10 ? '' : 'Lütfen geçerli bir telefon numarası yazın.');
+      form.querySelectorAll<HTMLInputElement>('input[type=checkbox]').forEach((c) => c.setCustomValidity(c.checked ? '' : 'Devam etmek için bu onayı işaretleyin.'));
+      mail.setCustomValidity(/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(mail.value.trim()) ? '' : 'Lütfen geçerli bir e-posta adresi yazın.');
+      if (!form.reportValidity()) return;
+
+      const data = new FormData();
+      data.set('ad', ad.value.trim());
+      data.set('telefon', tel.value.trim());
+      data.set('eposta', mail.value.trim());
+      const mesaj = (form.elements.namedItem('mesaj') as HTMLTextAreaElement | null)?.value.trim() ?? '';
+      if (mesaj) data.set('mesaj', mesaj);
+      data.set('sayfa', location.pathname);
+      data.set('yer', form.dataset.yer ?? '');
+      data.set('onay_kvkk', 'evet');
+      data.set('onay_iletisim', 'telefon, WhatsApp, e-posta');
+      data.set('onay_zamani', new Date().toISOString());
+      (window as any).track?.('generate_lead', { form: form.dataset.yer });
+
+      // Gönderim süresince: düğmede dönen gösterge + "Gönderiliyor…", alanlar kilitli.
+      const btn = form.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      const label = btn.querySelector<HTMLElement>('.btn-label')!;
+      const fields = [...form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')];
+      const busy = (on: boolean) => {
+        btn.disabled = on;
+        btn.classList.toggle('is-loading', on);
+        form.setAttribute('aria-busy', String(on));
+        label.textContent = on ? 'Gönderiliyor…' : label.dataset.label!;
+        fields.forEach((f) => (f.readOnly = on));
+      };
+      busy(true);
+      const minWait = new Promise((r) => setTimeout(r, 900)); // animasyon göz kırpıp kaybolmasın
+      if (SITE.formEndpoint) {
+        // Google Apps Script (Sheets) yanıtı tarayıcıya okunamaz (no-cors); istek ulaştıysa başarılı sayılır.
+        const google = SITE.formEndpoint.includes('script.google.com');
+        const [res] = await Promise.all([
+          fetch(SITE.formEndpoint, google
+            ? { method: 'POST', body: new URLSearchParams(data as any), mode: 'no-cors' }
+            : { method: 'POST', body: data, headers: { Accept: 'application/json' } }).catch(() => null),
+          minWait,
+        ]);
+        if (res && (google || res.ok)) {
+          busy(false);
+          form.classList.add('is-sent');
+          form.querySelector<HTMLElement>('[data-done]')!.textContent = `Teşekkürler ${ad.value.trim().split(' ')[0]}, bilgileriniz bana ulaştı. En kısa sürede sizinle iletişime geçeceğim.`;
+          form.querySelector<HTMLElement>('.mu-done')!.hidden = false;
+          form.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          return;
+        }
+      } else {
+        await minWait;
+      }
+      busy(false);
+      const text = `${form.dataset.intro}\n\nAd soyad: ${ad.value.trim()}\nTelefon: ${tel.value.trim()}\nE-posta: ${mail.value.trim()}${mesaj ? `\nMesaj: ${mesaj}` : ''}\nOnay: Aydınlatma metnini okudum; telefon, WhatsApp ve e-posta ile iletişime onay veriyorum.`;
+      window.open(`https://wa.me/${SITE.whatsapp}?text=${encodeURIComponent(text)}`, '_blank');
+      msg.textContent = 'Bağlantı kurulamadı; talebiniz için WhatsApp açıldı. Mesajı gönderdiğinizde bana ulaşır.';
+    });
+    form.addEventListener('input', (e) => (e.target as HTMLInputElement).setCustomValidity(''));
+    form.addEventListener('change', (e) => (e.target as HTMLInputElement).setCustomValidity(''));
+    form.querySelector('[data-kvkk]')?.addEventListener('click', (e) => { e.preventDefault(); const d = form.querySelector<HTMLDetailsElement>('.mu-kvkk')!; d.open = true; d.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
+  });
+</script>

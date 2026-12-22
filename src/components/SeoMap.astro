@@ -1,0 +1,18 @@
+---
+// Footer link haritası: tüm SEO sayfalarına (src/data/seo.ts) her sayfanın en altından link.
+// Sabit footer şeridinin üstünde, sayfayla birlikte kayar; ilk ekranı değiştirmez.
+import { seoGroups } from '../data/seo';
+const current = Astro.url.pathname.replace(/\.html$/, '').replace(/\/$/, '');
+---
+<nav class="seo-map" aria-label="Konular">
+  <div class="seo-map-in">
+    {seoGroups.map((g) => (
+      <div class="seo-map-col">
+        <p class="seo-map-h"><a href={g.href}>{g.label}</a></p>
+        <ul>
+          {g.pages.map((p) => <li><a href={`/${p.slug}`} aria-current={current === `/${p.slug}` ? 'page' : undefined}>{p.nav}</a></li>)}
+        </ul>
+      </div>
+    ))}
+  </div>
+</nav>

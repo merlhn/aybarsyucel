@@ -1,0 +1,102 @@
+---
+// Giriş: boş bir sayfada yalnızca iki kutu. Sanatçı ve Grafiti – Duvar sanatı aynı alan adında iki ayrı site gibi çalışır.
+import Base from '../layouts/Base.astro';
+import GateFooter from '../components/GateFooter.astro';
+
+// En alttaki işler slider'ı: duvar, özel üretim ve sergi görsellerinden seçki. Tıklayınca büyük hâli açılır.
+const pic = (dir: string, slug: string) => ({ s: `/img/${dir}/${slug}-640.webp`, l: `/img/${dir}/${slug}.webp` });
+const works = [
+  { ...pic('mural', 'izmir-fen-lisesi-mural'), t: 'İzmir Fen Lisesi', m: 'Duvar resmi' },
+  { ...pic('eserler', 'sprey-uclu'), t: 'Sprey kutuları', m: 'Özel üretim' },
+  { ...pic('mural', 'chi-otel-ayvalik'), t: 'Chi Otel, Ayvalık', m: 'Duvar resmi' },
+  { ...pic('eserler', 'elde-boyanmis-karolar-1'), t: 'Elde boyanmış karolar', m: 'Özel üretim' },
+  { ...pic('mural', 'asti-otogar-ankara'), t: 'AŞTİ Otogarı, Ankara', m: 'Duvar resmi' },
+  { ...pic('sanatci', 'ne-kaldi-hic-karolar'), t: 'Ne Kaldı?', m: 'Kişisel sergi' },
+  { ...pic('mural', 'greenpeace-eskisehir'), t: 'Greenpeace, Eskişehir', m: 'Duvar resmi' },
+  { ...pic('eserler', 'karo-kafe-masasi'), t: 'Karo kafe masası', m: 'Özel üretim' },
+  { ...pic('mural', 'kugulu-park-cankaya'), t: 'Kuğulu Park, Ankara', m: 'Duvar resmi' },
+  { ...pic('sanatci', 'mixer-aslan-gravur'), t: 'Aslan', m: 'Gravür' },
+  { ...pic('mural', 'saraybosna-trt'), t: 'Saraybosna', m: 'Duvar resmi' },
+  { ...pic('eserler', 'sprey-ezik-on'), t: 'Well-worn spray', m: 'Özel üretim' },
+  { ...pic('mural', 'tanzanya-mural'), t: 'Tanzanya', m: 'Duvar resmi' },
+  { ...pic('eserler', 'coffee-mozaik-pano'), t: 'COFFEE panosu', m: 'Mozaik' },
+  { ...pic('mural', 'libya-gaddour-medical-center'), t: 'Gaddour Medical Center, Libya', m: 'Duvar resmi' },
+  { ...pic('mural', 'junk-vegan-kafe'), t: 'Junk Vegan', m: 'Duvar resmi' },
+];
+---
+<Base
+  site="gate"
+  title="Aybars Yücel — Muralist, Graffiti ve Seramik Sanatçısı"
+  description="Duvar resmi, graffiti ve mural çalışmaları; el yapımı seramik pano ve mozaik. Geçmiş projelerimi ve tüm yaratıcı işlerimi buradan görebilirsiniz."
+>
+  <div class="gate">
+  <div class="gate-hi">
+    <h1>Merhaba, hoş geldiniz!</h1>
+    <p>Ben Aybars. Burada bugüne kadar yaptığım duvar resimlerini, seramik ve mozaik çalışmalarımı, sergilerimi ve kişisel üretimlerimi görebilirsiniz. Size ya da mekânınıza özel bir çalışma düşünüyorsanız benimle iletişime geçebilirsiniz.</p>
+  </div>
+  <nav class="gate-boxes three" aria-label="Siteyi seçin">
+    <a class="gate-box" href="/sanatci" data-cta="akis:sanatci">
+      <span class="gate-t">Sanatçı</span>
+      <span class="gate-s">Kişisel özgeçmişim ve çalışmalarım</span>
+      <span class="gate-arr" aria-hidden="true">↗</span>
+    </a>
+    <a class="gate-box" href="/mural" data-cta="akis:mural">
+      <span class="gate-t">Graffiti – Duvar sanatı</span>
+      <span class="gate-s">Yaptığım tüm mural çalışmaları</span>
+      <span class="gate-arr" aria-hidden="true">↗</span>
+    </a>
+    <a class="gate-box" href="/eserler" data-cta="akis:eserler">
+      <span class="gate-t">Özel üretimler</span>
+      <span class="gate-s">Seramik, mozaik ve diğer eserler</span>
+      <span class="gate-arr" aria-hidden="true">↗</span>
+    </a>
+  </nav>
+  </div>
+
+  <section class="gw" aria-label="İşlerimden seçki">
+    <div class="gw-head">
+      <h2>İşlerimden seçki</h2>
+      <div class="gw-nav">
+        <button type="button" class="gw-btn" data-dir="-1" aria-label="Önceki">←</button>
+        <button type="button" class="gw-btn" data-dir="1" aria-label="Sonraki">→</button>
+      </div>
+    </div>
+    <ul class="gw-track">
+      {works.map((w, i) => (
+        <li>
+          <button type="button" class="gw-item" data-zoom data-large={w.l} aria-label={`${w.t}: büyüt`}>
+            <img src={w.s} alt={`${w.t} — ${w.m}`} loading="lazy" decoding="async" />
+            <span class="gw-cap"><b>{w.t}</b><span>{w.m}</span></span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+
+  <GateFooter />
+</Base>
+
+<script>
+  // İşler slider'ı: 3 sn'de bir kayar (üzerindeyken ya da dokunulunca durur), oklarla da geçilir.
+  // Görsele tıklayınca büyük hâli ortak pop-up'ta açılır (components/Lightbox.astro).
+  const track = document.querySelector<HTMLElement>('.gw-track');
+  if (track) {
+    const step = () => (track.querySelector('li') as HTMLElement).offsetWidth + parseFloat(getComputedStyle(track).columnGap || '0');
+    const move = (dir: number) => {
+      const atEnd = track.scrollLeft + track.clientWidth >= track.scrollWidth - 4;
+      if (dir > 0 && atEnd) track.scrollTo({ left: 0, behavior: 'smooth' });
+      else track.scrollBy({ left: dir * step(), behavior: 'smooth' });
+    };
+    document.querySelectorAll<HTMLButtonElement>('.gw-btn').forEach((b) => b.addEventListener('click', () => { move(Number(b.dataset.dir)); restart(); }));
+    let timer = 0, paused = false;
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const restart = () => { clearInterval(timer); if (!reduce) timer = window.setInterval(() => { if (!paused && !document.hidden && !document.querySelector<HTMLDialogElement>('dialog.gw-box')?.open) move(1); }, 3000); };
+    track.addEventListener('mouseenter', () => (paused = true));
+    track.addEventListener('mouseleave', () => (paused = false));
+    track.addEventListener('touchstart', () => { paused = true; }, { passive: true });
+    track.addEventListener('touchend', () => { setTimeout(() => (paused = false), 4000); }, { passive: true });
+
+    restart();
+  }
+</script>

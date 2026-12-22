@@ -1,0 +1,22 @@
+// Cloudflare Workers Static Assets yayını: npm run deploy
+// Worker kodu yok ("main" yok): her istek doğrudan statik dosyalardan sunulur, Worker çağrısı sayılmaz.
+// Yönlendirmeler public/_redirects, başlıklar public/_headers dosyasında.
+// Kök alan adı (aybarsyucel.com) → www ve http → https Cloudflare panelinde yapılır:
+// Rules → Redirect Rules (aybarsyucel.com → https://www.aybarsyucel.com, 301) ve SSL/TLS → Always Use HTTPS.
+{
+  "name": "aybarsyucel",
+  "compatibility_date": "2026-10-12",
+  // Geçici workers.dev adresi kapalı: yönlendirme kodu olmadığı için açık kalsa sitenin kopyasını gösterirdi.
+  "workers_dev": false,
+  "preview_urls": false,
+  "routes": [
+    { "pattern": "www.aybarsyucel.com", "custom_domain": true },
+    { "pattern": "aybarsyucel.com", "custom_domain": true }
+  ],
+  "assets": {
+    "directory": "./dist",
+    // build.format 'file': /hakkinda isteği hakkinda.html'yi sunar, .html'li adres uzantısıza yönlenir
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page"
+  }
+}

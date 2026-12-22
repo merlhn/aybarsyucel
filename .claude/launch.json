@@ -1,0 +1,7 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    { "name": "devak", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 4321 },
+    { "name": "wrangler-dev", "runtimeExecutable": "npx", "runtimeArgs": ["--yes", "wrangler@4", "dev", "--port", "8787", "--local"], "port": 8787 }
+  ]
+}

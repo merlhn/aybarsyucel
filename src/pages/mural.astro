@@ -1,0 +1,225 @@
+---
+// Grafiti – Duvar sanatı (lead generation): eski mural işleri + tek bir basit form (ad soyad, telefon).
+// Görseller "İş olarak boyamalar", "Duvar boyama görselleri" ve sektör portfolyolarından (public/img/mural).
+import Base from '../layouts/Base.astro';
+import SiteHeader from '../components/SiteHeader.astro';
+import ContactForm from '../components/ContactForm.astro';
+import GateFooter from '../components/GateFooter.astro';
+
+const img = (slug: string) => ({ src: `/img/mural/${slug}.webp`, srcset: `/img/mural/${slug}-640.webp 640w, /img/mural/${slug}.webp 1400w` });
+
+const cats = [
+  { id: 'okul', label: 'Okul' },
+  { id: 'otel', label: 'Otel & kafe' },
+  { id: 'kamu', label: 'Belediye & kamusal alan' },
+  { id: 'kurum', label: 'Kurum & marka' },
+  { id: 'konut', label: 'Ev & özel mülk' },
+  { id: 'yurtdisi', label: 'Yurt dışı' },
+];
+
+const works = [
+  { slug: 'izmir-fen-lisesi-mural', t: 'İzmir Fen Lisesi', m: 'İzmir', c: 'okul' },
+  { slug: 'chi-otel-ayvalik', t: 'Chi Otel', m: 'Ayvalık', c: 'otel' },
+  { slug: 'asti-otogar-ankara', t: 'AŞTİ Otogarı', m: 'Ankara Büyükşehir Belediyesi', c: 'kamu' },
+  { slug: 'greenpeace-eskisehir', t: 'Greenpeace & Tepebaşı Belediyesi', m: 'Eskişehir', c: 'kurum' },
+  { slug: 'bilnet-okullari-eskisehir', t: 'Bilnet Okulları', m: 'Eskişehir', c: 'okul' },
+  { slug: 'kugulu-park-cankaya', t: 'Kuğulu Park', m: 'Çankaya Belediyesi · Ankara', c: 'kamu' },
+  { slug: 'paydos-otel', t: 'Paydos Otel', m: 'Havuz çevresi', c: 'otel' },
+  { slug: 'saraybosna-trt', t: 'Saraybosna', m: 'TRT · İzler ve Çizgiler belgeseli', c: 'yurtdisi' },
+  { slug: 'eryaman-ortaokulu-ankara', t: 'Eryaman Ortaokulu', m: 'Ankara', c: 'okul' },
+  { slug: 'junk-vegan-kafe', t: 'Junk Vegan', m: 'Kafe iç mekânı', c: 'otel' },
+  { slug: 'denizli-otobus-boyama', t: 'Belediye otobüsü', m: 'Denizli Büyükşehir Belediyesi', c: 'kamu' },
+  { slug: 'benetton-magaza', t: 'United Colors of Benetton', m: 'Mağaza', c: 'kurum' },
+  { slug: 'ayvalik-ozel-mulk', t: 'Özel konut', m: 'Ayvalık', c: 'konut' },
+  { slug: 'tanzanya-mural', t: 'Tanzanya', m: 'Afrika', c: 'yurtdisi' },
+  { slug: 'bungalov-tesisi', t: 'Bungalov tesisi', m: 'Dış cephe', c: 'otel' },
+  { slug: 'sigacik-belediyesi', t: 'Sığacık', m: 'Belediye çalışması', c: 'kamu' },
+  { slug: 'libya-gaddour-medical-center', t: 'Gaddour Medical Center', m: 'Libya', c: 'yurtdisi' },
+  { slug: 'karavan-boyama', t: 'Karavan', m: 'Özel boyama', c: 'konut' },
+];
+
+// Kayan logo şeridi. Logo dosyası public/img/logos/ altına eklendikçe "logo" alanı doldurulur; boşsa ad yazıyla gösterilir.
+const refs: { name: string; logo?: string; tall?: boolean }[] = [
+  { name: 'Ankara Büyükşehir Belediyesi', logo: '/img/logos/ankara-buyuksehir-belediyesi.webp' },
+  { name: 'İzmir Büyükşehir Belediyesi', logo: '/img/logos/izmir-buyuksehir-belediyesi.webp', tall: true },
+  { name: 'Eskişehir Büyükşehir Belediyesi', logo: '/img/logos/eskisehir-buyuksehir-belediyesi.webp' },
+  { name: 'Denizli Büyükşehir Belediyesi', logo: '/img/logos/denizli-buyuksehir-belediyesi.webp', tall: true },
+  { name: 'Çankaya Belediyesi', logo: '/img/logos/cankaya-belediyesi-beyaz.webp' },
+  { name: 'Kadıköy Belediyesi', logo: '/img/logos/kadikoy-belediyesi.webp' },
+  { name: 'Almanya Büyükelçiliği' },
+  { name: 'Vodafone', logo: '/img/logos/vodafone.webp' },
+  { name: 'TRT', logo: '/img/logos/trt.webp' },
+  { name: 'MEF Üniversitesi', logo: '/img/logos/mef-universitesi.webp' },
+  { name: 'Greenpeace', logo: '/img/logos/greenpeace.webp' },
+  { name: 'United Colors of Benetton', logo: '/img/logos/united-colors-of-benetton.webp' },
+];
+
+const faq = [
+  { q: 'Nasıl çalışıyorsunuz?', a: 'Önce boyanacak alanın fotoğrafını, yaklaşık ölçülerini ve nasıl bir tasarım düşündüğünüzü kısaca öğreniyorum. Bu bilgilere göre mekânınıza özel bir tasarım önerisi hazırlıyorum; siz onay verdikten sonra uygulamaya başlıyorum.' },
+  { q: 'Fiyatlandırmayı nasıl yapıyorsunuz?', a: 'Fiyat; duvarın büyüklüğüne, tasarımın ne kadar detaylı olduğuna, şehre ve uygulama koşullarına göre değişiyor. Her duvar kendine özgü olduğu için bu bilgileri paylaşmanız, size net bir fiyat verebilmem için yeterli.' },
+  { q: 'Tasarımı kim yapıyor?', a: 'Tasarımı sizden aldığım bilgilere göre ben hazırlıyorum. Elinizde kendi tasarımınız varsa onu da paylaşabilirsiniz; duvara uygulanabilecek hale getirip size son haliyle sunuyorum.' },
+  { q: 'Ne tür boyalar kullanıyorsunuz?', a: 'Çalışmalarımda Montana Cans sprey boyalarını kullanıyorum. Güneşe ve dış etkenlere dayanıklı oldukları, renklerini uzun süre korudukları için duvarlar yıllar sonra da ilk günkü canlılığını koruyor.' },
+  { q: 'Uygulama ne kadar sürüyor?', a: 'Süre; alanın büyüklüğüne, tasarımın detayına ve hava koşullarına bağlı. Genellikle bir gün ile birkaç hafta arasında tamamlanıyor; kesin süreyi tasarım netleşince işe başlamadan önce bildiriyorum.' },
+];
+
+const process = [
+  { slug: 'surec-boyalar-hazir', t: 'Boyalar hazır' },
+  { slug: 'surec-renk-paleti', t: 'Renk paleti' },
+  { slug: 'surec-vincle-bloklama', t: 'Vinçle ana hatlar' },
+  { slug: 'surec-maskeyle-calisma', t: 'Maskeyle çalışma' },
+  { slug: 'surec-detay-boyama', t: 'Detaylar' },
+  { slug: 'surec-boyali-el', t: 'Gün sonu' },
+  { slug: 'surec-kayit', t: 'Kayıt' },
+];
+
+const steps = [
+  { t: 'Tanışalım', d: 'Formu bırakın, sizi arayayım. Duvarın fotoğrafını, yaklaşık ölçüsünü ve aklınızdaki fikri konuşalım.' },
+  { t: 'Kapsam ve bütçe', d: 'Duvarın durumunu değerlendiriyorum; işin kapsamını ve yaklaşık bütçeyi birlikte netleştiriyoruz.' },
+  { t: 'Tasarım ve sözleşme', d: 'Her duvar için iki ya da üç tasarım hazırlıyorum. Onaydan sonra takvimi ve koşulları yazılı sözleşmeye bağlıyoruz.' },
+  { t: 'Uygulama ve teslim', d: 'Tasarımı belirlediğimiz takvimde yerinde uyguluyor, bitince duvarı birlikte değerlendirip teslim ediyorum.' },
+];
+
+const heroSlides = [
+  { slug: 'ankara-bina-cephesi-mural', cap: 'Bina cephesi · Ankara', alt: 'Ankara’da çok katlı bir binanın cephesine yapılmış büyük ölçekli mural' },
+  { slug: 'chi-otel-ayvalik', cap: 'Chi Otel · Ayvalık', alt: 'Chi Otel’in teras duvarına yapılmış kadın portresi' },
+  { slug: 'izmir-fen-lisesi-mural', cap: 'İzmir Fen Lisesi · İzmir', alt: 'İzmir Fen Lisesi duvarına yapılmış İzmir temalı renkli mural' },
+  { slug: 'greenpeace-eskisehir', cap: 'Greenpeace & Tepebaşı Belediyesi · Eskişehir', alt: 'Eskişehir’de bina yan cephesine yapılmış doğa temalı mural' },
+  { slug: 'asti-otogar-ankara', cap: 'AŞTİ Otogarı · Ankara', alt: 'Ankara AŞTİ otogarında uzun bir duvar boyunca yapılmış mural' },
+];
+---
+<Base
+  site="gate"
+  title="Duvar Resmi ve Graffiti Yaptırma — Mural | Aybars Yücel"
+  description="Okul, otel, kafe, belediye ve eviniz için mekâna özel duvar resmi, graffiti ve mural. 2013’ten bu yana 6 ülkede 300’ü aşkın duvar."
+  ogImage="/img/mural/ankara-bina-cephesi-mural.webp"
+  ogAlt="Ankara'da bina cephesine yapılmış büyük ölçekli mural"
+>
+  <SiteHeader current="mural" />
+
+  <section class="mu-hero">
+    <div class="mu-hero-copy">
+      <p class="mu-kicker">Graffiti · Duvar sanatı</p>
+      <h1>Duvarınızı farklı tasarımlarla daha estetik hale getirin.</h1>
+      <p class="mu-sub">2013’ten bu yana 6 ülkede 300’ü aşkın duvar boyadım. Okulunuz, oteliniz, kafeniz ya da eviniz için mekâna özel bir duvar tasarlayıp uyguluyorum.</p>
+      <a class="link mu-down" href="#teklif">Hemen iletişime geçin <span aria-hidden="true">↓</span></a>
+    </div>
+    <div class="mu-hero-img mu-slider" aria-roledescription="carousel" aria-label="Seçili duvarlar">
+      <div class="mu-slides">
+        {heroSlides.map((h, i) => { const im = img(h.slug); return (
+          <figure class="mu-slide" aria-roledescription="slide" aria-label={`${i + 1} / ${heroSlides.length}`}>
+            <img src={im.src} srcset={im.srcset} sizes="(max-width: 900px) 100vw, 46vw" alt={h.alt} fetchpriority={i === 0 ? 'high' : undefined} loading={i === 0 ? 'eager' : 'lazy'} />
+            <figcaption>{h.cap}</figcaption>
+          </figure>
+        ); })}
+      </div>
+      <div class="mu-dots">{heroSlides.map((_, i) => <button type="button" aria-label={`${i + 1}. görsel`} aria-current={i === 0 ? 'true' : undefined}></button>)}</div>
+    </div>
+  </section>
+
+  <section class="mu-refs" aria-label="Birlikte çalıştığım kurumlar">
+    <p>Birlikte çalıştığım kurumlardan bazıları</p>
+    <div class="mu-marquee" data-no-zoom>
+      <ul class="mu-track">
+        {[0, 1].map((k) => refs.map((r) => (
+          <li aria-hidden={k === 1 ? 'true' : undefined}>{r.logo ? <img class={r.tall ? 'tall' : undefined} src={r.logo} alt={k === 0 ? r.name : ''} height="44" /> : <span>{r.name}</span>}</li>
+        )))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="wrap mu-sec" id="calismalar">
+    <div class="sec-head"><h2>Çalışmalarım</h2><span class="rule"></span></div>
+    <div class="mu-filter" role="group" aria-label="Çalışmaları filtrele">
+      <button type="button" class="is-on" data-f="hepsi" aria-pressed="true">Hepsi</button>
+      {cats.map((c) => <button type="button" data-f={c.id} aria-pressed="false">{c.label}</button>)}
+    </div>
+    <ul class="mu-grid">
+      {works.map((w) => { const i = img(w.slug); return (
+        <li data-c={w.c}>
+          <figure>
+            <img src={i.src} srcset={i.srcset} sizes="(max-width: 600px) 100vw, (max-width: 1000px) 50vw, 33vw" alt={`${w.t} — ${w.m} duvar resmi`} loading="lazy" decoding="async" />
+            <figcaption><b>{w.t}</b><span>{w.m}</span></figcaption>
+          </figure>
+        </li>
+      ); })}
+    </ul>
+    <div class="mu-more-wrap"><button type="button" class="btn btn-dark mu-more">Daha fazla görüntüle</button></div>
+  </section>
+
+
+  <section class="wrap mu-sec">
+    <div class="sec-head"><h2>Nasıl ilerliyoruz?</h2><span class="rule"></span></div>
+    <ol class="mu-steps">
+      {steps.map((s, i) => <li><span class="mu-n">0{i + 1}</span><b>{s.t}</b><p>{s.d}</p></li>)}
+    </ol>
+    <div class="mu-process" aria-label="Uygulamadan kareler">
+      {process.map((p) => { const i = img(p.slug); return (
+        <figure>
+          <img src={i.src} srcset={i.srcset} sizes="(max-width: 600px) 70vw, 25vw" alt={`Duvar sanatı süreci: ${p.t.toLowerCase()}`} loading="lazy" decoding="async" />
+          <figcaption>{p.t}</figcaption>
+        </figure>
+      ); })}
+    </div>
+  </section>
+
+  <section class="wrap mu-sec">
+    <div class="sec-head"><h2>Sıkça sorulan sorular</h2><span class="rule"></span></div>
+    <div class="mu-faq">
+      {faq.map((f, i) => (
+        <details open={i === 0}>
+          <summary>{f.q}<span class="mu-pm" aria-hidden="true"></span></summary>
+          <p>{f.a}</p>
+        </details>
+      ))}
+    </div>
+  </section>
+
+  <section class="wrap mu-sec mu-end" id="teklif">
+    <ContactForm yer="alt" />
+  </section>
+
+  <div class="mu-ft"><GateFooter logo={false} /></div>
+</Base>
+
+<script>
+  // Hero slaytı: 4,5 sn'de bir kayar; üzerine gelince durur, noktalarla da geçilir.
+  const slider = document.querySelector<HTMLElement>('.mu-slider');
+  if (slider) {
+    const track = slider.querySelector<HTMLElement>('.mu-slides')!;
+    const dots = [...slider.querySelectorAll<HTMLButtonElement>('.mu-dots button')];
+    let i = 0, timer = 0;
+    const go = (n: number) => {
+      i = (n + dots.length) % dots.length;
+      track.style.transform = `translateX(-${i * 100}%)`;
+      dots.forEach((d, k) => d.toggleAttribute('aria-current', k === i));
+    };
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const play = () => { if (!reduce) { clearInterval(timer); timer = window.setInterval(() => go(i + 1), 4500); } };
+    dots.forEach((d, k) => d.addEventListener('click', () => { go(k); play(); }));
+    slider.addEventListener('mouseenter', () => clearInterval(timer));
+    slider.addEventListener('mouseleave', play);
+    document.addEventListener('visibilitychange', () => (document.hidden ? clearInterval(timer) : play()));
+    play();
+  }
+
+  // Filtre + "Daha fazla görüntüle": önce 9 görsel, her tıklamada 9 tane daha.
+  const STEP = 9;
+  let filter = 'hepsi', limit = STEP;
+  const items = [...document.querySelectorAll<HTMLElement>('.mu-grid li')];
+  const more = document.querySelector<HTMLButtonElement>('.mu-more')!;
+  const render = () => {
+    const match = items.filter((li) => filter === 'hepsi' || li.dataset.c === filter);
+    items.forEach((li) => { li.hidden = true; });
+    match.slice(0, limit).forEach((li) => { li.hidden = false; });
+    more.parentElement!.hidden = match.length <= limit;
+  };
+  const buttons = document.querySelectorAll<HTMLButtonElement>('.mu-filter button');
+  buttons.forEach((b) => b.addEventListener('click', () => {
+    filter = b.dataset.f!; limit = STEP;
+    buttons.forEach((x) => { const on = x === b; x.classList.toggle('is-on', on); x.setAttribute('aria-pressed', String(on)); });
+    render();
+  }));
+  more.addEventListener('click', () => { limit += STEP; render(); });
+  render();
+
+</script>
